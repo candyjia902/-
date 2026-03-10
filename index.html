@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 1 text A-1 词汇配对游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+        }
+        .game-tips {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .reset-btn {
+            display: block;
+            margin: 0 auto 25px;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.3s;
+        }
+        .reset-btn:hover {
+            background: #2980b9;
+        }
+        /* 配对布局：左右两列 */
+        .match-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+        }
+        .word-column, .def-column {
+            flex: 1;
+            min-width: 350px;
+        }
+        .column-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 15px;
+            padding: 8px;
+            background: #e8f4fd;
+            border-radius: 8px;
+        }
+        /* 单词/释义项样式 */
+        .vocab-item, .def-item {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            background: #f8f9fa;
+        }
+        .vocab-item:hover, .def-item:hover {
+            background: #e8f4fd;
+        }
+        /* 选中状态（蓝色边框） */
+        .vocab-item.selected, .def-item.selected {
+            border-color: #3498db;
+            background: #e8f4fd;
+        }
+        /* 匹配正确（绿色） */
+        .vocab-item.correct, .def-item.correct {
+            border-color: #27ae60;
+            background: #eafaf1;
+            color: #27ae60;
+            cursor: default;
+            font-weight: bold;
+        }
+        /* 匹配错误（红色） */
+        .vocab-item.error, .def-item.error {
+            border-color: #e74c3c;
+            background: #fdedeb;
+            color: #e74c3c;
+        }
+        .num {
+            color: #3498db;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .word {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 16px;
+            display: block;
+        }
+        .def-text {
+            color: #666;
+            font-size: 14px;
+        }
+        /* 通关提示 */
+        .success-tip {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 20px;
+            padding: 15px;
+            background: #eafaf1;
+            border-radius: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Unit 1 text A-1 词汇配对游戏</h1>
+        <div class="game-tips">
+            📝 词汇配对规则：点击左侧单词 + 右侧释义完成配对，正确标绿、错误标红，全部匹配完成即通关！
+        </div>
+        <button class="reset-btn" id="resetBtn">重置游戏</button>
+        
+        <!-- 配对布局 -->
+        <div class="match-layout">
+            <!-- 左侧单词列 -->
+            <div class="word-column">
+                <div class="column-title">📖 单词</div>
+                <div id="wordList"></div>
+            </div>
+            <!-- 右侧释义列 -->
+            <div class="def-column">
+                <div class="column-title">📝 释义（已打乱）</div>
+                <div id="defList"></div>
+            </div>
+        </div>
+        
+        <!-- 通关提示 -->
+        <div class="success-tip" id="successTip">
+            🎉 恭喜！所有词汇配对正确，通关成功！
+        </div>
+    </div>
+
+    <script>
+        // 原始词汇数据（单词+释义对应关系）
+        const vocabData = [
+            { word: "smooth muscle", definition: "Muscle tissue that contracts without conscious control and is often found in the walls of the internal organs, such as the stomach, intestine, bladder, and blood vessels, excluding the heart." },
+            { word: "spinal cord", definition: "a thick cord of nerves inside your spine which connects your brain to nerves in all parts of your body." },
+            { word: "nerve impulse", definition: "A wave of physical and chemical excitation along a nerve fiber in response to a stimulus, accompanied by a transient change in electric potential in the membrane of the fiber." },
+            { word: "secrete", definition: "(of part of the body or a plant) to produce a liquid substance" },
+            { word: "excrete", definition: "to pass solid or liquid waste matter from the body" },
+            { word: "gallbladder", definition: "pear-shaped organ that stores bile (or \"gall\") until the body needs it for digestion. It is connected to the liver and the duodenum by the biliary tract." },
+            { word: "endocrine", definition: "the system of glands that produce hormones which go directly into the bloodstream, such as the pituitary or thyroid glands" },
+            { word: "cardiac muscle", definition: "a type of muscle found within the heart. Its function is to \"pump\" blood through the circulatory system by contracting." },
+            { word: "digestive juice", definition: "the secretions of the digestive tract that break down food. They include saliva, gastric juice, bile, and intestinal juice." },
+            { word: "voluntary muscle", definition: "muscles normally controlled by individual volition. They generally contract voluntarily via nerve stimulation." }
+        ];
+
+        // DOM元素
+        const wordList = document.getElementById('wordList');
+        const defList = document.getElementById('defList');
+        const resetBtn = document.getElementById('resetBtn');
+        const successTip = document.getElementById('successTip');
+        
+        // 全局状态
+        let selectedWord = null; // 选中的单词索引
+        let selectedDef = null;  // 选中的释义索引
+        let shuffledDefs = [];   // 打乱后的释义列表（带原始索引）
+
+        // 初始化游戏
+        function initGame() {
+            // 重置状态
+            selectedWord = null;
+            selectedDef = null;
+            wordList.innerHTML = '';
+            defList.innerHTML = '';
+            successTip.style.display = 'none';
+
+            // 1. 渲染左侧单词列表（固定顺序）
+            vocabData.forEach((item, index) => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'vocab-item';
+                wordItem.dataset.index = index; // 绑定单词索引
+                wordItem.innerHTML = `<span class="word"><span class="num">${index + 1})</span>${item.word}</span>`;
+                
+                // 单词点击事件
+                wordItem.addEventListener('click', () => {
+                    // 已匹配正确的项不可再选
+                    if (wordItem.classList.contains('correct')) return;
+                    
+                    // 取消其他单词的选中状态
+                    document.querySelectorAll('.vocab-item').forEach(el => {
+                        if (el !== wordItem) el.classList.remove('selected', 'error');
+                    });
+                    
+                    // 切换当前单词选中状态
+                    wordItem.classList.toggle('selected');
+                    selectedWord = wordItem.classList.contains('selected') ? index : null;
+                });
+                
+                wordList.appendChild(wordItem);
+            });
+
+            // 2. 打乱释义顺序（保留原始索引）
+            shuffledDefs = vocabData.map((item, index) => ({
+                definition: item.definition,
+                originalIndex: index
+            })).sort(() => Math.random() - 0.5);
+
+            // 3. 渲染右侧释义列表（打乱后）
+            shuffledDefs.forEach((item, shuffledIndex) => {
+                const defItem = document.createElement('div');
+                defItem.className = 'def-item';
+                defItem.dataset.shuffledIndex = shuffledIndex; // 打乱后的索引
+                defItem.dataset.originalIndex = item.originalIndex; // 原始匹配索引
+                defItem.innerHTML = `<span class="def-text"><span class="num">${shuffledIndex + 1})</span>${item.definition}</span>`;
+                
+                // 释义点击事件
+                defItem.addEventListener('click', () => {
+                    // 已匹配正确的项不可再选
+                    if (defItem.classList.contains('correct')) return;
+                    
+                    // 取消其他释义的选中状态
+                    document.querySelectorAll('.def-item').forEach(el => {
+                        if (el !== defItem) el.classList.remove('selected', 'error');
+                    });
+                    
+                    // 切换当前释义选中状态
+                    defItem.classList.toggle('selected');
+                    selectedDef = defItem.classList.contains('selected') ? item.originalIndex : null;
+
+                    // 若同时选中了单词和释义，验证匹配
+                    if (selectedWord !== null && selectedDef !== null) {
+                        checkMatch();
+                    }
+                });
+                
+                defList.appendChild(defItem);
+            });
+        }
+
+        // 验证匹配是否正确
+        function checkMatch() {
+            const wordEl = document.querySelector(`.vocab-item[data-index="${selectedWord}"]`);
+            const defEl = document.querySelector(`.def-item[data-original-index="${selectedDef}"]`);
+
+            // 匹配正确
+            if (selectedWord === selectedDef) {
+                wordEl.classList.remove('selected', 'error');
+                wordEl.classList.add('correct');
+                defEl.classList.remove('selected', 'error');
+                defEl.classList.add('correct');
+                
+                // 重置选中状态
+                selectedWord = null;
+                selectedDef = null;
+                
+                // 检查是否全部匹配完成
+                checkAllMatched();
+            } 
+            // 匹配错误
+            else {
+                wordEl.classList.remove('selected');
+                wordEl.classList.add('error');
+                defEl.classList.remove('selected');
+                defEl.classList.add('error');
+                
+                // 2秒后重置错误状态，允许重新选择
+                setTimeout(() => {
+                    wordEl.classList.remove('error');
+                    defEl.classList.remove('error');
+                    selectedWord = null;
+                    selectedDef = null;
+                }, 2000);
+            }
+        }
+
+        // 检查是否全部匹配完成
+        function checkAllMatched() {
+            const allCorrect = document.querySelectorAll('.vocab-item.correct').length === vocabData.length;
+            if (allCorrect) {
+                successTip.style.display = 'block';
+            }
+        }
+
+        // 重置按钮事件
+        resetBtn.addEventListener('click', initGame);
+
+        // 页面加载初始化游戏
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
